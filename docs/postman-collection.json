@@ -1,0 +1,256 @@
+{
+  "info": {
+    "name": "AI Coding Interview Platform API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Covers everything implemented through Phase 4 (auth, profiles, problems, submissions, AI coach, AI interviews). Set base_url, access_token, and refresh_token as collection variables -- login/signup requests populate the tokens automatically via test scripts."
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080" },
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "problem_slug", "value": "two-sum" },
+    { "key": "interview_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Signup",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const body = pm.response.json();",
+            "pm.collectionVariables.set('access_token', body.accessToken);",
+            "pm.collectionVariables.set('refresh_token', body.refreshToken);"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/signup",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"demo@example.com\",\n  \"password\": \"SuperSecret123\",\n  \"displayName\": \"Demo User\"\n}" }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const body = pm.response.json();",
+            "pm.collectionVariables.set('access_token', body.accessToken);",
+            "pm.collectionVariables.set('refresh_token', body.refreshToken);"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"demo@example.com\",\n  \"password\": \"SuperSecret123\"\n}" }
+          }
+        },
+        {
+          "name": "Refresh",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/refresh",
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}" }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/logout",
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/users/me/profile"
+          }
+        },
+        {
+          "name": "Update my profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/users/me/profile",
+            "body": { "mode": "raw", "raw": "{\n  \"bio\": \"Preparing for interviews.\",\n  \"skills\": [\"java\", \"python\", \"system design\"]\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Problems",
+      "item": [
+        {
+          "name": "Search problems",
+          "request": { "method": "GET", "url": "{{base_url}}/api/v1/problems?difficulty=EASY&page=0&size=20" }
+        },
+        {
+          "name": "Get problem by slug",
+          "request": { "method": "GET", "url": "{{base_url}}/api/v1/problems/{{problem_slug}}" }
+        },
+        {
+          "name": "Create problem (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/problems",
+            "body": { "mode": "raw", "raw": "{\n  \"slug\": \"two-sum\",\n  \"title\": \"Two Sum\",\n  \"difficulty\": \"EASY\",\n  \"description\": \"Given an array of integers, return indices of the two numbers that add up to a target.\",\n  \"tags\": [\"arrays\", \"hash-map\"],\n  \"companies\": [\"google\", \"amazon\"],\n  \"testCases\": [\n    { \"input\": \"2 7 11 15\\n9\", \"expectedOutput\": \"0 1\", \"sample\": true }\n  ]\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Submissions",
+      "item": [
+        {
+          "name": "Run (sample tests)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/problems/{{problem_slug}}/submissions/run",
+            "body": { "mode": "raw", "raw": "{\n  \"language\": \"python\",\n  \"sourceCode\": \"print('0 1')\"\n}" }
+          }
+        },
+        {
+          "name": "Submit (all tests)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/problems/{{problem_slug}}/submissions",
+            "body": { "mode": "raw", "raw": "{\n  \"language\": \"python\",\n  \"sourceCode\": \"print('0 1')\"\n}" }
+          }
+        },
+        {
+          "name": "Submission history",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/problems/{{problem_slug}}/submissions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Coach",
+      "item": [
+        {
+          "name": "Explain code",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/ai/coach/explain",
+            "body": { "mode": "raw", "raw": "{\n  \"language\": \"python\",\n  \"sourceCode\": \"def two_sum(nums, target):\\n    seen = {}\\n    for i, n in enumerate(nums):\\n        if target - n in seen:\\n            return [seen[target-n], i]\\n        seen[n] = i\"\n}" }
+          }
+        },
+        {
+          "name": "Review code",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/ai/coach/review",
+            "body": { "mode": "raw", "raw": "{\n  \"language\": \"python\",\n  \"sourceCode\": \"def two_sum(nums, target):\\n    for i in range(len(nums)):\\n        for j in range(i+1, len(nums)):\\n            if nums[i]+nums[j]==target:\\n                return [i,j]\",\n  \"problemDescription\": \"Given an array of integers, return indices of the two numbers that add up to a target.\"\n}" }
+          }
+        },
+        {
+          "name": "Complexity analysis",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/ai/coach/complexity",
+            "body": { "mode": "raw", "raw": "{\n  \"language\": \"python\",\n  \"sourceCode\": \"def two_sum(nums, target):\\n    for i in range(len(nums)):\\n        for j in range(i+1, len(nums)):\\n            if nums[i]+nums[j]==target:\\n                return [i,j]\"\n}" }
+          }
+        },
+        {
+          "name": "Generate edge cases",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/ai/coach/edge-cases",
+            "body": { "mode": "raw", "raw": "{\n  \"language\": \"python\",\n  \"sourceCode\": \"def two_sum(nums, target): ...\",\n  \"problemDescription\": \"Given an array of integers, return indices of the two numbers that add up to a target.\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Interview",
+      "item": [
+        {
+          "name": "Start interview",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const body = pm.response.json();",
+            "pm.collectionVariables.set('interview_id', body.id);"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/interviews",
+            "body": { "mode": "raw", "raw": "{\n  \"mode\": \"TECHNICAL\"\n}" }
+          }
+        },
+        {
+          "name": "Get interview session",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/interviews/{{interview_id}}"
+          }
+        },
+        {
+          "name": "Submit answer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/interviews/{{interview_id}}/answers",
+            "body": { "mode": "raw", "raw": "{\n  \"answer\": \"I would use a hash map to store seen values and check the complement in O(1).\"\n}" }
+          }
+        },
+        {
+          "name": "End interview",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/interviews/{{interview_id}}/end"
+          }
+        }
+      ]
+    }
+  ]
+}

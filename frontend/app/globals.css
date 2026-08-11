@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-canvas text-text-primary antialiased;
+  }
+
+  ::selection {
+    background-color: rgba(108, 92, 231, 0.35);
+  }
+
+  *:focus-visible {
+    outline: 2px solid #6c5ce7;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Signature motif: a thin colored "diff gutter" rule used to mark status/emphasis
+     across cards, stats, and callouts -- echoes the line markers of a code diff,
+     which is the one visual idea this product is allowed to repeat everywhere. */
+  .gutter-rule {
+    @apply relative pl-4;
+  }
+  .gutter-rule::before {
+    content: "";
+    @apply absolute left-0 top-0 h-full w-[3px] rounded-full bg-accent;
+  }
+
+  .glass-panel {
+    @apply border border-border-subtle bg-surface/70 backdrop-blur-xl;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
