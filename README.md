@@ -61,7 +61,3 @@ AI features (`/api/v1/ai/coach/*`, `/api/v1/interviews/*`) need a free Gemini AP
 - Deployment: `docs/deployment-guide.md`
 - What's really done vs not: `docs/production-checklist.md`
 - Per-package details and honesty notes on build verification: `backend/README.md`, `frontend/README.md`
-
-## License
-
-Not yet chosen — add one (MIT is a reasonable default for a portfolio project) before publishing publicly.
